@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor Student as Student (Browser UI)
+    participant API as POST /api/bookings
+    participant BS as BookingService
+    participant UR as IUserRepository
+    participant ER as IEventRepository
+    participant BR as IBookingRepository
+    participant PS as PricingStrategy
+    participant NF as NotificationFactory
+    participant N as INotifier
+
+    Student->>API: Click "Book Ticket" (eventId, userId, tier, channel)
+    API->>BS: bookTicket(input)
+
+    BS->>UR: findById(userId)
+    UR-->>BS: User
+
+    BS->>ER: findById(eventId)
+    ER-->>BS: CampusEvent
+
+    BS->>BR: findByEventAndUser(eventId, userId)
+    BR-->>BS: null (no duplicate booking)
+
+    Note over BS: Validate availableSeats > 0
+    BS->>PS: PricingStrategyResolver.resolve(tier)
+    PS->>PS: calculatePrice(basePriceBdt)
+    PS-->>BS: finalPriceBdt
+
+    BS->>ER: update(event with availableSeats - 1)
+    ER-->>BS: updatedEvent
+
+    BS->>BR: save(confirmedBooking)
+    BR-->>BS: booking
+
+    BS->>NF: createNotifier(channel, notificationRepo)
+    NF-->>BS: EmailNotifier / InAppNotifier
+    BS->>N: send(confirmationPayload)
+    N-->>BS: NotificationRecord
+
+    BS-->>API: { booking, updatedEvent, notification }
+    API-->>Student: 201 Created + JSON confirmation

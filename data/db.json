@@ -1,0 +1,74 @@
+{
+  "users": [
+    {
+      "id": "usr-student-1",
+      "name": "Sadab Kibria",
+      "email": "sadab.cse@student.ruet.ac.bd",
+      "role": "STUDENT",
+      "createdAt": "2026-11-20T09:00:00.000Z"
+    },
+    {
+      "id": "usr-organizer-1",
+      "name": "Ruet Organizer",
+      "email": "ruet.organizer@ruet.ac.bd",
+      "role": "ORGANIZER",
+      "createdAt": "2026-11-20T09:05:00.000Z"
+    },
+    {
+      "id": "usr-admin-1",
+      "name": "RUET Central Admin",
+      "email": "ruet.admin@ruet.ac.bd",
+      "role": "ADMIN",
+      "createdAt": "2026-11-20T09:10:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-techfest-2026",
+      "title": "RUET CSE TechFest & Hackathon 2026",
+      "description": "Annual inter-university software engineering hackathon, UI/UX showcase, and keynote sessions at RUET Central Auditorium.",
+      "venue": "RUET Central Auditorium",
+      "eventDate": "2026-12-20T10:00:00.000Z",
+      "basePriceBdt": 400,
+      "totalSeats": 120,
+      "availableSeats": 119,
+      "organizerId": "usr-organizer-1",
+      "createdAt": "2026-11-21T10:00:00.000Z"
+    },
+    {
+      "id": "evt-robotics-2026",
+      "title": "Robotic & Embedded Systems Workshop",
+      "description": "Hands-on microcontroller and autonomous rover workshop organized by RUET Robotics Society.",
+      "venue": "CSE Seminar Room 302",
+      "eventDate": "2026-12-26T14:00:00.000Z",
+      "basePriceBdt": 300,
+      "totalSeats": 60,
+      "availableSeats": 60,
+      "organizerId": "usr-organizer-1",
+      "createdAt": "2026-11-22T11:30:00.000Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "bkg-82317dde",
+      "eventId": "evt-techfest-2026",
+      "userId": "usr-organizer-1",
+      "pricingTier": "STUDENT",
+      "finalPriceBdt": 200,
+      "status": "CONFIRMED",
+      "notificationChannel": "EMAIL",
+      "createdAt": "2026-12-01T23:28:54.182Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "ntf-964de576",
+      "userId": "usr-organizer-1",
+      "channel": "EMAIL",
+      "recipient": "nadia.organizer@ruet.ac.bd",
+      "subject": "Ticket Confirmed: RUET CSE TechFest & Hackathon 2026",
+      "message": "Booking bkg-82317dde confirmed for RUET CSE TechFest & Hackathon 2026 at RUET Central Auditorium. Paid: BDT 200 (Student Discount (50% off)).",
+      "sentAt": "2026-12-01T23:28:54.186Z"
+    }
+  ]
+}

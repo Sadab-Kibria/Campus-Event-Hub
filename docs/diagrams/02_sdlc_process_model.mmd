@@ -1,0 +1,23 @@
+flowchart TD
+    Start(["Project Kickoff: RUET CSE 3206 Requirements & Domain Modeling"]) --> Backlog["Product Backlog & Sprint Planning"]
+
+    subgraph Inc1["Increment 1: Core Auth, Adapter & Event Foundation"]
+        I1A["TDD Red-Green: Domain Types & JsonStorageAdapter"] --> I1B["AuthService (Registration & Role Gate)"]
+        I1B --> I1C["EventService (Organizer Creation & Listing)"]
+    end
+
+    subgraph Inc2["Increment 2: Booking Engine, Strategy & Notifications"]
+        I2A["PricingStrategy (Regular, Student 50%, EarlyBird 25%)"] --> I2B["NotificationFactory (Email & In-App Notifiers)"]
+        I2B --> I2C["BookingService (Seat Decrement & Duplicate Guard)"]
+    end
+
+    subgraph Inc3["Increment 3: Analytics, UI, Selenium E2E & CI"]
+        I3A["AnalyticsService (BDT Revenue & Occupancy)"] --> I3B["Next.js App Router API Routes & Accessible UI"]
+        I3B --> I3C["Selenium E2E Flow & GitHub Actions CI Pipeline"]
+    end
+
+    Backlog --> Inc1
+    Inc1 -->|Sprint Review & Unit Tests Pass| Inc2
+    Inc2 -->|PR Review & Integration Check| Inc3
+    Inc3 -->|Automated CI: npm test + npm run build| Release(["Production-Ready Increment Release"])
+    Release -.->|Feedback & Next Iteration| Backlog

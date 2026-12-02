@@ -1,0 +1,49 @@
+flowchart LR
+    Student(["Student"])
+    Organizer(["Organizer"])
+    Admin(["Admin"])
+
+    subgraph CampusEventHub["Campus Event & Ticketing Hub (5 Modules)"]
+        direction TB
+        subgraph M1["Module 1: Auth & Role Management"]
+            UC1(["UC-1: Register Account (Student / Organizer / Admin)"])
+            UC2(["UC-2: Switch Active Role & Validate Email"])
+        end
+        subgraph M2["Module 2: Event Management"]
+            UC3(["UC-3: Browse Upcoming Campus Events"])
+            UC4(["UC-4: Create Event with Seat Capacity"])
+        end
+        subgraph M3["Module 3: Ticket Booking & Seat Engine"]
+            UC5(["UC-5: Select Pricing Tier (Regular / Student / Early Bird)"])
+            UC6(["UC-6: Book Ticket & Prevent Duplicate Booking"])
+            UC7(["UC-7: View Confirmed Tickets"])
+        end
+        subgraph M4["Module 4: Notification & Reminder Service"]
+            UC8(["UC-8: Receive Email or In-App Confirmation Alert"])
+        end
+        subgraph M5["Module 5: Analytics & Reporting"]
+            UC9(["UC-9: View Live Revenue, Bookings & Occupancy Rate"])
+        end
+    end
+
+    Student --> UC1
+    Student --> UC2
+    Student --> UC3
+    Student --> UC5
+    Student --> UC6
+    Student --> UC7
+    Student --> UC8
+
+    Organizer --> UC1
+    Organizer --> UC2
+    Organizer --> UC3
+    Organizer --> UC4
+    Organizer --> UC9
+
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC4
+    Admin --> UC9
+
+    UC6 -.->|includes| UC5
+    UC6 -.->|triggers| UC8

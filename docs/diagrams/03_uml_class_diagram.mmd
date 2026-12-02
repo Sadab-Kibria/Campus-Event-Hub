@@ -1,0 +1,204 @@
+classDiagram
+    %% Domain Entities
+    class User {
+        +string id
+        +string name
+        +string email
+        +UserRole role
+        +string createdAt
+    }
+
+    class CampusEvent {
+        +string id
+        +string title
+        +string description
+        +string venue
+        +string eventDate
+        +number basePriceBdt
+        +number totalSeats
+        +number availableSeats
+        +string organizerId
+        +string createdAt
+    }
+
+    class Booking {
+        +string id
+        +string eventId
+        +string userId
+        +PricingTier pricingTier
+        +number finalPriceBdt
+        +BookingStatus status
+        +NotificationChannel notificationChannel
+        +string createdAt
+    }
+
+    class NotificationRecord {
+        +string id
+        +string userId
+        +NotificationChannel channel
+        +string recipient
+        +string subject
+        +string message
+        +string sentAt
+    }
+
+    %% Repository Interfaces
+    class IUserRepository {
+        <<interface>>
+        +findAll() Promise~User[]~
+        +findById(id) Promise~User~
+        +findByEmail(email) Promise~User~
+        +save(user) Promise~User~
+    }
+
+    class IEventRepository {
+        <<interface>>
+        +findAll() Promise~CampusEvent[]~
+        +findById(id) Promise~CampusEvent~
+        +save(event) Promise~CampusEvent~
+        +update(event) Promise~CampusEvent~
+    }
+
+    class IBookingRepository {
+        <<interface>>
+        +findAll() Promise~Booking[]~
+        +findByUserId(userId) Promise~Booking[]~
+        +findByEventAndUser(eventId, userId) Promise~Booking~
+        +save(booking) Promise~Booking~
+    }
+
+    class INotificationRepository {
+        <<interface>>
+        +findAll() Promise~NotificationRecord[]~
+        +findByUserId(userId) Promise~NotificationRecord[]~
+        +save(record) Promise~NotificationRecord~
+    }
+
+    %% Adapter Pattern (Structural)
+    class JsonStorageAdapter {
+        -string filePath
+        -Promise writeQueue
+        +readAll() Promise~DatabaseSchema~
+        +mutate(mutator) Promise~T~
+        +getUserRepository() IUserRepository
+        +getEventRepository() IEventRepository
+        +getBookingRepository() IBookingRepository
+        +getNotificationRepository() INotificationRepository
+    }
+
+    JsonStorageAdapter ..|> IUserRepository : adapts fs/json
+    JsonStorageAdapter ..|> IEventRepository : adapts fs/json
+    JsonStorageAdapter ..|> IBookingRepository : adapts fs/json
+    JsonStorageAdapter ..|> INotificationRepository : adapts fs/json
+
+    %% Five Functional Services
+    class AuthService {
+        -IUserRepository userRepo
+        +registerUser(input) Promise~User~
+        +getUserById(userId) Promise~User~
+        +listUsers() Promise~User[]~
+        +assertCanManageEvents(userId) Promise~User~
+    }
+
+    class EventService {
+        -IEventRepository eventRepo
+        -AuthService authService
+        +createEvent(input) Promise~CampusEvent~
+        +listEvents() Promise~CampusEvent[]~
+        +getEventById(eventId) Promise~CampusEvent~
+    }
+
+    class BookingService {
+        -IBookingRepository bookingRepo
+        -IEventRepository eventRepo
+        -IUserRepository userRepo
+        -INotificationRepository notificationRepo
+        +bookTicket(input) Promise~BookTicketResult~
+        +listBookings(userId) Promise~Booking[]~
+    }
+
+    class AnalyticsService {
+        -IEventRepository eventRepo
+        -IBookingRepository bookingRepo
+        +getSummary() Promise~AnalyticsSummary~
+    }
+
+    %% Strategy Pattern (Behavioral)
+    class PricingStrategy {
+        <<interface>>
+        +PricingTier tier
+        +calculatePrice(basePriceBdt) number
+        +getDiscountLabel() string
+    }
+
+    class RegularPricingStrategy {
+        +PricingTier tier
+        +calculatePrice(basePriceBdt) number
+        +getDiscountLabel() string
+    }
+
+    class StudentPricingStrategy {
+        +PricingTier tier
+        +calculatePrice(basePriceBdt) number
+        +getDiscountLabel() string
+    }
+
+    class EarlyBirdPricingStrategy {
+        +PricingTier tier
+        +calculatePrice(basePriceBdt) number
+        +getDiscountLabel() string
+    }
+
+    class PricingStrategyResolver {
+        +resolve(tier)$ PricingStrategy
+    }
+
+    RegularPricingStrategy ..|> PricingStrategy
+    StudentPricingStrategy ..|> PricingStrategy
+    EarlyBirdPricingStrategy ..|> PricingStrategy
+    PricingStrategyResolver --> PricingStrategy : selects
+
+    %% Factory Method Pattern (Creational)
+    class INotifier {
+        <<interface>>
+        +NotificationChannel channel
+        +send(payload) Promise~NotificationRecord~
+    }
+
+    class EmailNotifier {
+        +NotificationChannel channel
+        #formatRecipient(recipient) string
+        +send(payload) Promise~NotificationRecord~
+    }
+
+    class InAppNotifier {
+        +NotificationChannel channel
+        #formatRecipient(recipient) string
+        +send(payload) Promise~NotificationRecord~
+    }
+
+    class NotificationFactory {
+        +createNotifier(channel, repo)$ INotifier
+    }
+
+    EmailNotifier ..|> INotifier
+    InAppNotifier ..|> INotifier
+    NotificationFactory ..> INotifier : creates
+
+    %% Service Relationships
+    AuthService --> IUserRepository
+    EventService --> IEventRepository
+    EventService --> AuthService
+    BookingService --> IBookingRepository
+    BookingService --> IEventRepository
+    BookingService --> IUserRepository
+    BookingService --> INotificationRepository
+    BookingService ..> PricingStrategyResolver : uses Strategy
+    BookingService ..> NotificationFactory : uses Factory
+    AnalyticsService --> IEventRepository
+    AnalyticsService --> IBookingRepository
+
+    IUserRepository ..> User
+    IEventRepository ..> CampusEvent
+    IBookingRepository ..> Booking
+    INotificationRepository ..> NotificationRecord

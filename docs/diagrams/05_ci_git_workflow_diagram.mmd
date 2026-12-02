@@ -1,0 +1,19 @@
+flowchart LR
+    Main(["main branch"]) --> F1["feature/event-service"]
+    Main --> F2["feature/booking-strategy"]
+    Main --> F3["feature/analytics-dashboard"]
+
+    F1 --> PR1["PR #1: EventService + Unit Tests"]
+    PR1 --> CI1["GitHub Actions CI (npm ci, npm test, npm run build)"]
+    CI1 -->|Checks Passed| Rev1["Code Review Approved"]
+    Rev1 -->|Squash & Merge| Main
+
+    F2 --> PR2["PR #2: Booking Pricing (Initial Draft)"]
+    PR2 --> Rev2["Review Requested Changes: Extract Strategy Pattern"]
+    Rev2 -->|Push Refactor Commit| CI2["CI Re-runs & Passes"]
+    CI2 -->|Approved & Merged| Main
+
+    F3 --> Conflict["Merge Conflict with Updated types.ts on main"]
+    Conflict --> Resolve["git pull origin main -> Resolve Conflict -> Add Tests"]
+    Resolve --> CI3["GitHub Actions CI Green (91%+ Coverage)"]
+    CI3 -->|Merged| Main
